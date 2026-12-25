@@ -24,6 +24,17 @@
   dialog a, dialog button { display: block; box-sizing: border-box; width: 100%; margin-top: 12px; padding: 14px; border: 0;
     background: #6fb7e0; color: #0b0a1e; font: bold 17px "Courier New", monospace; text-decoration: none; cursor: pointer;
     touch-action: manipulation; }
+  dialog button.send { background: #6fb7e0; color: #0b0a1e; }
+  dialog button:disabled { opacity: .6; }
+  dialog form { margin: 0; }
+  label { display: block; margin-bottom: 8px; font-size: 15px; }
+  textarea { display: block; box-sizing: border-box; width: 100%; padding: 10px; border: 2px solid #6fb7e0; border-radius: 0;
+    background: #0b0a1e; color: #f6e9d8; font: 16px/1.4 "Courier New", monospace; resize: none;
+    user-select: text; -webkit-user-select: text; }
+  textarea::placeholder { color: #a39dc6; }
+  dialog #sent { margin: 10px 0 0; font-size: 15px; line-height: 1.4; }
+  dialog #sent:empty { display: none; }
+  dialog #hello { outline: none; }
   dialog a.coffee { background: #ffd35c; }
   dialog button { background: #35316b; color: #f6e9d8; }
   dialog a.back { background: none; padding: 8px; margin-bottom: -8px; color: #b9b3d9; font-size: 14px; font-weight: normal; }
@@ -36,13 +47,18 @@
 <a id="start" href="../">&lt; Back to start</a>
 <p id="note" role="status">Warming up. Give it a few seconds.</p>
 <dialog id="card" aria-labelledby="hello">
-  <p id="hello">You found the belly button.</p>
+  <p id="hello" tabindex="-1" autofocus>You found the belly button.</p>
   <!-- The tip page's address goes in href; then take out "hidden". -->
   <a class="coffee" href="" target="_blank" rel="noopener" hidden>Buy me a coffee</a>
-  <a href="https://docs.google.com/forms/d/e/1FAIpQLSfnPAdi5W6E6pvtYgptudSV_gNtUBwxyXxE1ZeuNoFJbd0YxQ/viewform?usp=pp_url&amp;entry.1875617591=%5BUnlimited%20Farts%5D%20" target="_blank" rel="noopener">Send me a message</a>
-  <button data-close>Keep farting</button>
+  <form id="letter">
+    <label for="words">Send me a message</label>
+    <textarea id="words" rows="3" maxlength="1500" placeholder="Add your name or @ if you want a reply"></textarea>
+    <button class="send">Send</button>
+    <p id="sent" role="status"></p>
+  </form>
+  <button type="button" data-close>Keep farting</button>
   <a class="back" href="../">Back to the start</a>
 </dialog>
-<script type="module" src="3d.js?v=fbf76849"></script>
+<script type="module" src="3d.js?v=34b036c0"></script>
 </body>
 </html>

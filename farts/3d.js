@@ -149,7 +149,7 @@ addEventListener("resize", resize);
 resize();
 
 // ---------- farts ----------
-const worker = new Worker(new URLSearchParams(location.search).has("clean") ? "clean-worker.js" : "worker.js?v=fbf76849");
+const worker = new Worker(new URLSearchParams(location.search).has("clean") ? "clean-worker.js" : "worker.js?v=34b036c0");
 const nasty = [];        // while a visitor passes, a batch of farts to pick the worst from
 const BATCH = 12;
 const stock = [];
@@ -285,6 +285,27 @@ let moonPress = false;
 // Opens on the finished tap, so the same tap can't also press a button on the card.
 canvas.addEventListener("click", () => { if (moonPress) { moonPress = false; held.clear(); card.showModal(); } });
 card.addEventListener("click", (e) => { if (e.target === card || e.target.closest("[data-close]")) card.close(); });
+
+// Messages go to our Google Form from right here, so nobody has to leave the farts.
+const letter = document.getElementById("letter"), words = document.getElementById("words"), sent = document.getElementById("sent");
+letter.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = words.value.trim(), button = letter.querySelector("button");
+  if (!text) return words.focus();
+  button.disabled = true;
+  sent.textContent = "Sending...";
+  try {
+    // Google doesn't let a page read the answer, so only a lost connection shows up as an error.
+    await fetch("https://docs.google.com/forms/d/e/1FAIpQLSfnPAdi5W6E6pvtYgptudSV_gNtUBwxyXxE1ZeuNoFJbd0YxQ/formResponse",
+      { method: "POST", mode: "no-cors", body: new URLSearchParams({ "entry.1875617591": `[Unlimited Farts] ${text}` }) });
+    words.value = "";
+    sent.textContent = "Sent. Thank you!";
+  } catch {
+    sent.textContent = "That didn't send. Check your connection and try again.";
+  }
+  button.disabled = false;
+});
+words.addEventListener("input", () => { sent.textContent = ""; });
 canvas.addEventListener("pointerdown", (e) => {
   if (e.button) return;
   if (hitVisitor(e)) return meetVisitor();
