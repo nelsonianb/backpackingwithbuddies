@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unlimited Farts</title>
+<meta name="description" content="One butt in space. Every fart is brand new.">
+<link rel="icon" type="image/png" href="art/icon.png">
+<link rel="apple-touch-icon" href="art/icon.png">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0a1e; color: #f6e9d8;
+    font-family: "Courier New", monospace; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; cursor: pointer; }
+  #note { position: fixed; bottom: calc(6vh + env(safe-area-inset-bottom)); left: 16px; right: 16px; margin: 0;
+    text-align: center; font-size: 17px; pointer-events: none; }
+  dialog { width: min(320px, calc(100vw - 48px)); box-sizing: border-box; padding: 22px; border: 3px solid #dcf6ff;
+    background: #1a1838; color: inherit; font: inherit; text-align: center; }
+  dialog::backdrop { background: rgba(5, 4, 16, .6); }
+  dialog p { margin: 0 0 18px; font-size: 18px; }
+  dialog a, dialog button { display: block; box-sizing: border-box; width: 100%; margin-top: 12px; padding: 14px; border: 0;
+    background: #6fb7e0; color: #0b0a1e; font: bold 17px "Courier New", monospace; text-decoration: none; cursor: pointer;
+    touch-action: manipulation; }
+  dialog a.coffee { background: #ffd35c; }
+  dialog button { background: #35316b; color: #f6e9d8; }
+  dialog a.back { background: none; padding: 8px; margin-bottom: -8px; color: #b9b3d9; font-size: 14px; font-weight: normal; }
+  dialog :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="space" tabindex="0" role="button" aria-label="Butt planet. Hold to clench, release to fart."></canvas>
+<p id="note" role="status">Warming up…</p>
+<dialog id="card" aria-labelledby="hello">
+  <p id="hello">You found the belly button.</p>
+  <!-- The tip page's address goes in href; then take out "hidden". -->
+  <a class="coffee" href="" target="_blank" rel="noopener" hidden>Buy me a coffee</a>
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSfnPAdi5W6E6pvtYgptudSV_gNtUBwxyXxE1ZeuNoFJbd0YxQ/viewform?usp=pp_url&amp;entry.1875617591=%5BUnlimited%20Farts%5D%20" target="_blank" rel="noopener">Send me a message</a>
+  <button data-close>Keep farting</button>
+  <a class="back" href="../">Back to the start</a>
+</dialog>
+<script type="module" src="3d.js"></script>
+</body>
+</html>
