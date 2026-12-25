@@ -156,7 +156,23 @@ const stock = [];
 const playing = [];
 let owed = 0, count = 0, failed = false, audio, master, meter, wave;
 
+// Warm-up countdown, worked out from how fast the farts are really downloading.
+const WARMING = "Warming up. Give it a few seconds.";
+const warmStart = performance.now();
+let loaded = 0, readyAt = Infinity, shown = Infinity;
+function warmUp() {
+  if (failed || count || stock.length) return clearInterval(warming);
+  const now = performance.now(), spent = now - warmStart;
+  if (loaded && loaded < 1 && spent > 600) readyAt = now + spent * (1 - loaded) / loaded + 1000;
+  if (loaded === 1) readyAt = Math.min(readyAt, now + 1000);
+  if (readyAt === Infinity) return;
+  shown = Math.min(shown, Math.max(1, Math.ceil((readyAt - now) / 1000)));   // never counts back up
+  note.textContent = `${WARMING}\nReady to rip in ${shown}`;
+}
+const warming = setInterval(warmUp, 200);
+
 worker.onmessage = ({ data }) => {
+  if (data.progress) { loaded = data.progress; return; }
   if (data.error) return fail(data.error);
   data.fart.rate = data.rate || 16000;
   if (data.tag === "nasty") {
@@ -166,7 +182,7 @@ worker.onmessage = ({ data }) => {
   }
   (window.fartTimes ||= []).push([+(data.fart.length / data.fart.rate).toFixed(2), Math.round(data.ms)]);
   stock.push(data.fart);
-  if (owed) { owed--; play(); } else if (!count) note.textContent = "Hold to clench. Let go.";
+  if (owed) { owed--; play(); } else if (!count) note.textContent = "Ready to rip!\nHold to clench. Let go.";
 };
 worker.onerror = (e) => fail(e.message);
 for (let i = 0; i < STOCK; i++) worker.postMessage(0);

@@ -34,8 +34,29 @@ async function makeFart() {
   throw new Error("The model only made silence");
 }
 
-const ready = ort.InferenceSession.create("fart8.onnx", { executionProviders: ["wasm"] })
-  .then((s) => { session = s; });
+// Download both big files ourselves, so the page can count down for real.
+const FILES = { "ort/ort-wasm-simd-threaded.wasm": 14848852, "fart8.onnx": 13648044 };   // unpacked sizes
+const TOTAL = Object.values(FILES).reduce((a, b) => a + b);
+let got = 0;
+
+async function download(url) {
+  const reply = await fetch(url);
+  if (!reply.ok) throw new Error(`${url}: ${reply.status}`);
+  const parts = [], reader = reply.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    got += value.length;
+    postMessage({ progress: Math.min(1, got / TOTAL) });
+  }
+  return new Uint8Array(await new Blob(parts).arrayBuffer());
+}
+
+const ready = Promise.all(Object.keys(FILES).map(download)).then(async ([engine, model]) => {
+  ort.env.wasm.wasmBinary = engine;
+  session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"] });
+});
 
 let chain = ready;
 onmessage = ({ data: tag }) => {
