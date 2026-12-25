@@ -149,7 +149,7 @@ addEventListener("resize", resize);
 resize();
 
 // ---------- farts ----------
-const worker = new Worker(new URLSearchParams(location.search).has("clean") ? "clean-worker.js" : "worker.js");
+const worker = new Worker(new URLSearchParams(location.search).has("clean") ? "clean-worker.js" : "worker.js?v=fbf76849");
 const nasty = [];        // while a visitor passes, a batch of farts to pick the worst from
 const BATCH = 12;
 const stock = [];
@@ -193,7 +193,26 @@ function fail(why) {
   note.textContent = "The fart machine didn't load. Refresh to try again.";
 }
 
+// Phones cut a page's sound when you leave it, and sometimes never give it back. So the sound
+// is thrown away on leaving, and built fresh on the next tap. Same if it ever gets stuck.
+let stuck = false;
+function dropAudio() {
+  if (!audio) return;
+  audio.close().catch(() => {});
+  audio = meter = null;
+  playing.length = 0;
+  body.heinous = null;
+  stuck = false;
+}
+function checkAudio() {
+  const mine = audio, was = mine.currentTime;
+  setTimeout(() => { if (audio === mine && mine.currentTime === was) stuck = true; }, 500);
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) { held.clear(); dropAudio(); } });
+addEventListener("pagehide", dropAudio);
+
 function openAudio() {
+  if (stuck || audio?.state === "closed") dropAudio();
   if (!audio) {
     if (navigator.audioSession) navigator.audioSession.type = "playback";  // iPhone: ignore the silent switch
     audio = new (window.AudioContext || window.webkitAudioContext)();
@@ -203,7 +222,7 @@ function openAudio() {
     wave = new Float32Array(512);
     master.connect(meter).connect(audio.destination);
   }
-  audio.resume();
+  if (audio.state !== "running") audio.resume().catch(() => {});
 }
 
 // How foul a fart is: long, loud and low.
@@ -256,6 +275,7 @@ function squeeze(id) { if (!failed) { openAudio(); held.add(id); } }
 function release(id) {
   if (!held.delete(id)) return;
   openAudio();                                  // iPhone only unlocks sound when the finger lifts
+  checkAudio();
   body.leftV -= 5 + Math.random() * 3;          // cheeks drop and bounce
   body.rightV -= 5 + Math.random() * 3;
   if (stock.length) play(); else if (owed < VOICES) owed++;
@@ -273,6 +293,8 @@ canvas.addEventListener("pointerdown", (e) => {
   squeeze(e.pointerId);
 });
 canvas.addEventListener("pointerup", (e) => release(e.pointerId));
+// Some phones only count these as a real tap for unlocking sound.
+for (const tap of ["touchend", "click"]) canvas.addEventListener(tap, () => { if (audio && audio.state !== "running") openAudio(); });
 canvas.addEventListener("pointercancel", (e) => held.delete(e.pointerId));
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("keydown", (e) => { if (e.code === "Space" && !e.repeat && !card.open) { e.preventDefault(); squeeze("key"); } });
@@ -367,7 +389,8 @@ function frame(now) {
   // All the way around the butt. It passes the front up high, clear of where people tap to fart.
   const orbit = calm ? 0.8 : t * 0.5;
   moon.position.set(Math.cos(orbit) * orbitSize, 0.2 + Math.sin(orbit) * 0.75, Math.sin(orbit) * 1.65);
-  moon.rotation.y = calm ? Math.PI : orbit * 2;   // belly button when in front, butt at the sides
+  if (calm) moon.rotation.y = Math.PI;
+  else moon.rotation.set(t * 0.7, t * 0.95, t * 0.45);   // tumbles every which way
   moon.scale.setScalar(0.19);
   // Heinous farts shake the whole screen.
   const quake = body.heinous && !calm ? body.loud * 0.09 : 0;
@@ -398,4 +421,4 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.fartDebug = { stock, playing, body, get count() { return count; }, get visitor() { return visitor; }, sendVisitor, meetVisitor, hitMoon, moon, camera, nasty, foulness, renderer };
+window.fartDebug = { stock, playing, body, get count() { return count; }, get visitor() { return visitor; }, sendVisitor, meetVisitor, hitMoon, get audio() { return audio; }, moon, camera, nasty, foulness, renderer };
